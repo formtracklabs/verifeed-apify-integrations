@@ -1,0 +1,617 @@
+{
+  "name": "Skill Supply-Chain Guard - Weekly Skill & MCP Audit (Apify + Google Sheets)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Weekly audit of AI skills, MCP servers and rule files\n\n### How it works\nFor platform and security teams that want a standing check before skills and MCP servers stay installed. Every Monday at 09:00 in the workflow timezone, and whenever you run it by hand, this workflow reads the target list in **Workflow Settings** (one repo, folder or file URL per line), scans the batch with the Apify Actor **verifeed/skill-supply-chain-guard**, and appends one row per target to the **Skill Audit Log** tab.\n\nA target is high risk when `riskScore >= riskThreshold` (default 40), or the verdict is FAIL or ERROR. Only those rows go to Slack.\n\n**Verdicts:** PASS, WARN, FAIL, ERROR.\n\n**Verified benchmark (build 0.1.3, 45 targets):** 20/20 clean PASS, 15/15 malicious FAIL, 5/5 borderline PASS, 5/5 broken/SSRF ERROR and free. Current release 0.1.6.\n\n**Cost:** $0.01 per target scanned. Targets that fail to load (bad URL, missing repo, SSRF) are free, plus a small Apify Actor-start fee.\n\n### Setup\n1. Create a Google Sheet with a tab **Skill Audit Log** and the header row listed on the log node.\n2. In **Workflow Settings**, replace `YOUR_GOOGLE_SHEET_ID`, paste one target per line, and check `riskThreshold` (40), `minSeverity` (low) and `slackChannel`.\n3. Connect your Google Sheets credential on **Log Audit Results**.\n4. On **Run Skill Supply-Chain Guard (Apify)**, create a **Bearer Auth** credential and paste your Apify API token (Apify Console > Settings > API & Integrations).\n5. Connect a Slack credential on **Optional Slack Alert**, or disconnect that node.\n6. Publish the workflow so the Monday schedule runs. **Execute workflow** runs one audit now.\n\n### Customization\nLines starting with # are ignored. `minSeverity` (info, low, medium, high, critical) controls which findings are listed; quieter findings still count toward the score. Leave `failRunOn` at NONE so every row comes back. Raise `riskThreshold` to alert less often.\n\n### Limitations\nAt most 100 targets per run. The synchronous Apify call must finish within about 300 seconds; a typical repo takes a few seconds. Each run appends rows, so the log keeps history. Do not enable retry on the Apify node or a scanned target can be charged twice. This is static analysis and cannot prove a skill is safe.",
+        "height": 1280,
+        "width": 640,
+        "color": 1
+      },
+      "id": "c8d2b0f3-0101-4000-8000-000000000101",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Schedule the run and split the target list\nMonday 09:00, or a manual run. Targets are one per line in Workflow Settings, then collected into a single Actor batch.",
+        "height": 560,
+        "width": 1240,
+        "color": 7
+      },
+      "id": "c8d2b0f3-0102-4000-8000-000000000102",
+      "name": "Section: Input",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Scan skills, MCP configs and rule files\nCalls the Actor synchronously. One dataset row comes back per target with a PASS, WARN, FAIL or ERROR verdict.",
+        "height": 300,
+        "width": 320,
+        "color": 7
+      },
+      "id": "c8d2b0f3-0103-4000-8000-000000000103",
+      "name": "Section: Scan",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Append the audit log and alert on high risk\nEvery target is appended (history, not an upsert). Slack fires when riskScore >= riskThreshold, or the verdict is FAIL or ERROR.",
+        "height": 560,
+        "width": 640,
+        "color": 7
+      },
+      "id": "c8d2b0f3-0104-4000-8000-000000000104",
+      "name": "Section: Output",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1800,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Setup: Apify API token\nCreate a **Bearer Auth** credential here and paste your Apify API token. Never paste the token into the URL or headers.",
+        "height": 180,
+        "width": 320,
+        "color": 3
+      },
+      "id": "c8d2b0f3-0105-4000-8000-000000000105",
+      "name": "Warning: Apify token",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "c8d2b0f3-0001-4000-8000-000000000001",
+      "name": "Weekly Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        160
+      ],
+      "notes": "Every Monday at 09:00 in the workflow timezone. Publish the workflow or the schedule does not run."
+    },
+    {
+      "parameters": {},
+      "id": "c8d2b0f3-0002-4000-8000-000000000002",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        200,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s1",
+              "name": "targets",
+              "value": "# One target per line: owner/repo, a GitHub URL, a sub-folder, or a raw file URL.\n# Example: https://github.com/anthropics/skills\n# Example: https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem",
+              "type": "string"
+            },
+            {
+              "id": "s2",
+              "name": "riskThreshold",
+              "value": 40,
+              "type": "number"
+            },
+            {
+              "id": "s3",
+              "name": "minSeverity",
+              "value": "low",
+              "type": "string"
+            },
+            {
+              "id": "s4",
+              "name": "failRunOn",
+              "value": "NONE",
+              "type": "string"
+            },
+            {
+              "id": "s5",
+              "name": "spreadsheetId",
+              "value": "YOUR_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "s6",
+              "name": "outputSheetName",
+              "value": "Skill Audit Log",
+              "type": "string"
+            },
+            {
+              "id": "s7",
+              "name": "slackChannel",
+              "value": "#skill-audit",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c8d2b0f3-0003-4000-8000-000000000003",
+      "name": "Workflow Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        500,
+        300
+      ],
+      "notes": "Replace YOUR_GOOGLE_SHEET_ID. Put one target per line. Lines starting with # are ignored, so the examples do not call Apify until you add a real target."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const settings = $('Workflow Settings').first().json;\nconst targets = [];\nconst seen = new Set();\nfor (const line of String(settings.targets || '').split(/\\r?\\n/)) {\n  const target = line.trim();\n  if (!target || target.startsWith('#')) continue;\n  if (seen.has(target)) continue;\n  seen.add(target);\n  targets.push(target);\n}\nif (targets.length === 0) {\n  throw new Error('No targets found. In Workflow Settings, add one target per line (a GitHub repo, sub-folder, or raw file URL). Lines starting with # are comments.');\n}\nreturn targets.map((target) => ({ json: { target } }));\n"
+      },
+      "id": "c8d2b0f3-0004-4000-8000-000000000004",
+      "name": "Parse & Split Targets",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        300
+      ],
+      "notes": "One item per target line. Blank lines, duplicates and # comments are dropped."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const settings = $('Workflow Settings').first().json;\nconst targets = [];\nconst seen = new Set();\nfor (const item of $input.all()) {\n  const target = String((item.json || {}).target || '').trim();\n  if (!target || seen.has(target)) continue;\n  seen.add(target);\n  targets.push(target);\n}\nif (targets.length === 0) {\n  throw new Error('No targets to scan. Add one target per line in Workflow Settings.');\n}\nif (targets.length > 100) {\n  throw new Error('Found ' + targets.length + ' targets. verifeed/skill-supply-chain-guard scans at most 100 targets per run; split the list.');\n}\nconst minSeverity = String(settings.minSeverity || 'low').trim().toLowerCase();\nconst severities = ['info', 'low', 'medium', 'high', 'critical'];\nif (!severities.includes(minSeverity)) {\n  throw new Error('minSeverity must be one of: info, low, medium, high, critical.');\n}\nconst failRunOn = String(settings.failRunOn || 'NONE').trim().toUpperCase();\nconst gates = ['NONE', 'WARN', 'FAIL'];\nif (!gates.includes(failRunOn)) {\n  throw new Error('failRunOn must be one of: NONE, WARN, FAIL.');\n}\nreturn [{ json: { targets, minSeverity, failRunOn } }];\n"
+      },
+      "id": "c8d2b0f3-0005-4000-8000-000000000005",
+      "name": "Collect Batch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ],
+      "notes": "One Actor call for the whole list. Refuses more than 100 targets."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/verifeed~skill-supply-chain-guard/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ targets: $json.targets, minSeverity: $json.minSeverity, failRunOn: $json.failRunOn }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "c8d2b0f3-0006-4000-8000-000000000006",
+      "name": "Run Skill Supply-Chain Guard (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1480,
+        300
+      ],
+      "notes": "Create a Bearer Auth credential with your Apify API token. Do not put the token in the URL or enable retry."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const settings = $('Workflow Settings').first().json;\nconst threshold = Number(settings.riskThreshold);\nif (!Number.isFinite(threshold)) {\n  throw new Error('riskThreshold in Workflow Settings must be a number.');\n}\n\nfunction count(value) {\n  const n = Number(value || 0);\n  return Number.isFinite(n) ? n : 0;\n}\n\nfunction findingsText(findings) {\n  if (findings == null) return '';\n  const text = typeof findings === 'string' ? findings : JSON.stringify(findings);\n  if (text.length <= 45000) return text;\n  return JSON.stringify({\n    truncated: true,\n    count: Array.isArray(findings) ? findings.length : 1,\n    preview: text.slice(0, 40000),\n  });\n}\n\nreturn $input.all().map((item) => {\n  const row = item.json || {};\n  const counts = row.severityCounts && typeof row.severityCounts === 'object' ? row.severityCounts : {};\n  const severityCounts = {\n    critical: count(counts.critical),\n    high: count(counts.high),\n    medium: count(counts.medium),\n    low: count(counts.low),\n  };\n  const verdict = row.verdict == null ? '' : String(row.verdict);\n  const riskScore = row.riskScore == null || row.riskScore === '' ? null : Number(row.riskScore);\n  const highRisk = (riskScore != null && !Number.isNaN(riskScore) && riskScore >= threshold)\n    || verdict === 'FAIL'\n    || verdict === 'ERROR';\n  const commit = row.commit || (row.inventory && row.inventory.commit) || '';\n  return {\n    json: {\n      target: row.target == null ? '' : String(row.target),\n      targetType: row.targetType == null ? '' : String(row.targetType),\n      verdict,\n      riskScore: riskScore == null || Number.isNaN(riskScore) ? '' : riskScore,\n      severitySummary: row.severitySummary == null ? '' : String(row.severitySummary),\n      severityCounts: JSON.stringify(severityCounts),\n      severityCritical: severityCounts.critical,\n      severityHigh: severityCounts.high,\n      severityMedium: severityCounts.medium,\n      severityLow: severityCounts.low,\n      topIssue: row.topIssue == null ? '' : String(row.topIssue),\n      filesScanned: row.filesScanned == null ? '' : row.filesScanned,\n      findings: findingsText(row.findings),\n      commit: commit == null ? '' : String(commit),\n      error: row.error == null ? '' : String(row.error),\n      scannedAt: row.scannedAt == null ? '' : String(row.scannedAt),\n      highRisk,\n    },\n  };\n});\n"
+      },
+      "id": "c8d2b0f3-0007-4000-8000-000000000007",
+      "name": "Format Audit Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        300
+      ],
+      "notes": "highRisk is true when riskScore >= riskThreshold, or the verdict is FAIL or ERROR."
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Workflow Settings').first().json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('Workflow Settings').first().json.outputSheetName }}",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "target": "={{ $json.target }}",
+            "targetType": "={{ $json.targetType }}",
+            "verdict": "={{ $json.verdict }}",
+            "riskScore": "={{ $json.riskScore }}",
+            "highRisk": "={{ $json.highRisk }}",
+            "severitySummary": "={{ $json.severitySummary }}",
+            "severityCounts": "={{ $json.severityCounts }}",
+            "severityCritical": "={{ $json.severityCritical }}",
+            "severityHigh": "={{ $json.severityHigh }}",
+            "severityMedium": "={{ $json.severityMedium }}",
+            "severityLow": "={{ $json.severityLow }}",
+            "topIssue": "={{ $json.topIssue }}",
+            "filesScanned": "={{ $json.filesScanned }}",
+            "findings": "={{ $json.findings }}",
+            "commit": "={{ $json.commit }}",
+            "error": "={{ $json.error }}",
+            "scannedAt": "={{ $json.scannedAt }}"
+          },
+          "schema": [
+            {
+              "id": "target",
+              "displayName": "target",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "targetType",
+              "displayName": "targetType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "verdict",
+              "displayName": "verdict",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "riskScore",
+              "displayName": "riskScore",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "highRisk",
+              "displayName": "highRisk",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "severitySummary",
+              "displayName": "severitySummary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "severityCounts",
+              "displayName": "severityCounts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "severityCritical",
+              "displayName": "severityCritical",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "severityHigh",
+              "displayName": "severityHigh",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "severityMedium",
+              "displayName": "severityMedium",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "severityLow",
+              "displayName": "severityLow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "topIssue",
+              "displayName": "topIssue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "filesScanned",
+              "displayName": "filesScanned",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "findings",
+              "displayName": "findings",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "commit",
+              "displayName": "commit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error",
+              "displayName": "error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "scannedAt",
+              "displayName": "scannedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c8d2b0f3-0008-4000-8000-000000000008",
+      "name": "Log Audit Results",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2140,
+        300
+      ],
+      "notes": "Skill Audit Log header row: target, targetType, verdict, riskScore, highRisk, severitySummary, severityCounts, severityCritical, severityHigh, severityMedium, severityLow, topIssue, filesScanned, findings, commit, error, scannedAt"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-high-risk",
+              "leftValue": "={{ $json.highRisk }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c8d2b0f3-0009-4000-8000-000000000009",
+      "name": "High-Risk Targets?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1840,
+        500
+      ],
+      "notes": "True when Format Audit Results set highRisk. PASS and WARN under the threshold stay in the sheet only."
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Workflow Settings').first().json.slackChannel }}",
+          "mode": "name"
+        },
+        "text": "={{ 'Skill audit high risk' + '\\nVerdict: ' + $json.verdict + '\\nRisk score: ' + $json.riskScore + '\\nTarget: ' + $json.target + ' [' + $json.targetType + ']' + '\\nTop issue: ' + $json.topIssue + '\\nSeverity: ' + $json.severitySummary + ' ' + $json.severityCounts + '\\nFiles: ' + $json.filesScanned + '\\nCommit: ' + $json.commit + '\\nError: ' + $json.error }}",
+        "otherOptions": {}
+      },
+      "id": "c8d2b0f3-0010-4000-8000-000000000010",
+      "name": "Optional Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2140,
+        500
+      ],
+      "notes": "Optional. Connect a Slack credential, or disconnect this node. A Slack error does not roll back the audit log.",
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Weekly Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Workflow Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Workflow Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Settings": {
+      "main": [
+        [
+          {
+            "node": "Parse & Split Targets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse & Split Targets": {
+      "main": [
+        [
+          {
+            "node": "Collect Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Batch": {
+      "main": [
+        [
+          {
+            "node": "Run Skill Supply-Chain Guard (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Skill Supply-Chain Guard (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Format Audit Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Audit Results": {
+      "main": [
+        [
+          {
+            "node": "Log Audit Results",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "High-Risk Targets?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High-Risk Targets?": {
+      "main": [
+        [
+          {
+            "node": "Optional Slack Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

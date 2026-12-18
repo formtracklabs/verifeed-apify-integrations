@@ -12,7 +12,7 @@ Ready-to-use **n8n automation templates** and **Model Context Protocol (MCP)** c
 
 ## What's Included
 
-- **[`n8n/`](./n8n/):** One-click importable n8n workflow (`Google Sheets` → `verifeed/verified-contact-extractor` → `MX-verified` filter → `Verified Leads`) plus setup guide.
+- **[`n8n/`](./n8n/):** Creator-ready n8n workflows for all 3 Actors ([verified contacts](./n8n/verified-contact-extractor-n8n-workflow.json), [claim receipts](./n8n/claim-receipt-n8n-workflow.json), [skill supply-chain audit](./n8n/skill-supply-chain-guard-n8n-workflow.json)) plus the [setup guide](./n8n/README.md).
 - **[`mcp/`](./mcp/):** Ready-to-paste `mcp-config.json` to connect all 3 Actors into Cursor, Claude Desktop, or LangGraph via Apify MCP.
 
 ## Public Examples
