@@ -2,23 +2,154 @@
   "name": "B2B Verified Email & Contact Extractor (Apify + Google Sheets)",
   "nodes": [
     {
+      "parameters": {
+        "content": "## Verified B2B emails from company websites to Google Sheets\n\n### How it works\nFor lead-generation teams and agencies that start from a list of company domains. This workflow reads domains from a Google Sheet, sends them in one batch to the Apify Actor **verifeed/verified-contact-extractor**, keeps only emails whose domain passes a live DNS/MX check, and saves them to a **Verified Leads** tab.\n\nThe Actor reads the homepage, contact, /impressum and legal pages plus linked PDFs, decodes Cloudflare-protected and ROT13/TYPO3-obfuscated emails, and records the source URL of every contact. MX checks are domain-level (MX/SPF/DMARC); no SMTP mailbox probing.\n\n**Cost:** $0.002 per domain that returns an email or phone, and $0 on dead, WAF/CAPTCHA-blocked, timed-out or social-only domains. Plus your Apify platform usage.\n\n### Setup\n1. Create a Google Sheet with a tab **Domains** (header `domain`) and a tab **Verified Leads** with the headers listed in the output note.\n2. In **Workflow Settings**, replace `YOUR_GOOGLE_SHEET_ID` and check the tab names.\n3. Connect your Google Sheets credential on both Google Sheets nodes.\n4. On **Run Verified Contact Extractor (Apify)**, create a **Bearer Auth** credential and paste your Apify API token (Apify Console > Settings > API & Integrations).\n5. Click **Execute workflow** and check the Verified Leads tab.\n\n### Customization\nChange domains in the **Domains** tab (a `website` or `url` column also works). Tune pages and PDFs per domain in **Workflow Settings**. See the filter note for personal-only emails.\n\n### Limitations\nApify's synchronous endpoint returns results within about 300 seconds, so keep one run to roughly 80 domains or fewer; split larger lists. The same email found on two domains is saved once.",
+        "height": 1080,
+        "width": 560,
+        "color": 1
+      },
+      "id": "a1b2c3d4-0101-4000-8000-000000000101",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Load and batch the input domains\nReads every row of the Domains tab and builds one list, so the Actor runs once for the whole batch.",
+        "height": 400,
+        "width": 960,
+        "color": 7
+      },
+      "id": "a1b2c3d4-0102-4000-8000-000000000102",
+      "name": "Section: Input",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Extract and verify contacts\nCalls the Actor synchronously and returns one row per email or phone, with MX status and source URL.",
+        "height": 400,
+        "width": 260,
+        "color": 7
+      },
+      "id": "a1b2c3d4-0103-4000-8000-000000000103",
+      "name": "Section: Extract",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1160,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Keep verified emails and save them\nDrops phones and emails without MX. Saves each email once (matched on email), so re-running does not create duplicates.",
+        "height": 400,
+        "width": 500,
+        "color": 7
+      },
+      "id": "a1b2c3d4-0104-4000-8000-000000000104",
+      "name": "Section: Output",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Setup: Apify API token\nCreate a **Bearer Auth** credential here and paste your Apify API token. Never paste the token into the URL or headers.",
+        "height": 170,
+        "width": 300,
+        "color": 3
+      },
+      "id": "a1b2c3d4-0105-4000-8000-000000000105",
+      "name": "Warning: Apify token",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1140,
+        580
+      ]
+    },
+    {
       "parameters": {},
       "id": "a1b2c3d4-0001-4000-8000-000000000001",
       "name": "Manual Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [240, 300]
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s1",
+              "name": "spreadsheetId",
+              "value": "YOUR_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "s2",
+              "name": "inputSheetName",
+              "value": "Domains",
+              "type": "string"
+            },
+            {
+              "id": "s3",
+              "name": "outputSheetName",
+              "value": "Verified Leads",
+              "type": "string"
+            },
+            {
+              "id": "s4",
+              "name": "maxPagesPerDomain",
+              "value": 6,
+              "type": "number"
+            },
+            {
+              "id": "s5",
+              "name": "maxPdfsPerDomain",
+              "value": 2,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0007-4000-8000-000000000007",
+      "name": "Workflow Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        300
+      ],
+      "notes": "Replace YOUR_GOOGLE_SHEET_ID with the ID from your Google Sheet URL."
     },
     {
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "YOUR_GOOGLE_SHEET_ID",
+          "value": "={{ $json.spreadsheetId }}",
           "mode": "id"
         },
         "sheetName": {
           "__rl": true,
-          "value": "Domains",
+          "value": "={{ $json.inputSheetName }}",
           "mode": "name"
         },
         "options": {}
@@ -27,30 +158,34 @@
       "name": "Read Company Domains",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [460, 300],
-      "notes": "Sheet must have a column named 'domain' (e.g. basecamp.com, hetzner.com)."
+      "position": [
+        660,
+        300
+      ],
+      "notes": "Sheet must have a column named 'domain' (e.g. basecamp.com, hetzner.com). 'website' or 'url' also work."
     },
     {
       "parameters": {
-        "jsCode": "const urls = $input.all()\n  .map((item) => String(item.json.domain || item.json.website || item.json.url || '').trim())\n  .filter(Boolean);\nreturn [{ json: { urls } }];"
+        "jsCode": "const settings = $('Workflow Settings').first().json;\nconst urls = [...new Set($input.all()\n  .map((item) => String(item.json.domain || item.json.website || item.json.url || '').trim())\n  .filter(Boolean))];\nif (urls.length === 0) {\n  throw new Error('No domains found. Check that the input tab has a column named domain, website or url.');\n}\nreturn [{ json: { urls, maxPagesPerDomain: settings.maxPagesPerDomain, maxPdfsPerDomain: settings.maxPdfsPerDomain } }];"
       },
       "id": "a1b2c3d4-0003-4000-8000-000000000003",
       "name": "Batch Domains Array",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [680, 300]
+      "position": [
+        880,
+        300
+      ]
     },
     {
       "parameters": {
         "method": "POST",
         "url": "https://api.apify.com/v2/acts/verifeed~verified-contact-extractor/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            {
-              "name": "Authorization",
-              "value": "=Bearer {{ $env.APIFY_API_TOKEN }}"
-            },
             {
               "name": "Content-Type",
               "value": "application/json"
@@ -59,7 +194,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ urls: $json.urls, outputMode: 'per_contact', verifyEmails: true, maxPagesPerDomain: 6, maxPdfsPerDomain: 2, useBrowserFallback: true, respectRobotsTxt: true, concurrency: 4 }) }}",
+        "jsonBody": "={{ JSON.stringify({ urls: $json.urls, outputMode: 'per_contact', verifyEmails: true, maxPagesPerDomain: $json.maxPagesPerDomain, maxPdfsPerDomain: $json.maxPdfsPerDomain, useBrowserFallback: true, respectRobotsTxt: true, concurrency: 4 }) }}",
         "options": {
           "timeout": 300000
         }
@@ -68,7 +203,10 @@
       "name": "Run Verified Contact Extractor (Apify)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [920, 300]
+      "position": [
+        1200,
+        300
+      ]
     },
     {
       "parameters": {
@@ -106,24 +244,30 @@
       "name": "Keep MX-Verified Emails",
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.2,
-      "position": [1160, 300],
+      "position": [
+        1480,
+        300
+      ],
       "notes": "Keeps both mx_verified (personal) and mx_verified_role (role-based) emails. Change operator to 'equals' 'mx_verified' for personal emails only."
     },
     {
       "parameters": {
-        "operation": "append",
+        "operation": "appendOrUpdate",
         "documentId": {
           "__rl": true,
-          "value": "YOUR_GOOGLE_SHEET_ID",
+          "value": "={{ $('Workflow Settings').first().json.spreadsheetId }}",
           "mode": "id"
         },
         "sheetName": {
           "__rl": true,
-          "value": "Verified Leads",
+          "value": "={{ $('Workflow Settings').first().json.outputSheetName }}",
           "mode": "name"
         },
         "columns": {
           "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "email"
+          ],
           "value": {
             "domain": "={{ $json.domain }}",
             "companyName": "={{ $json.companyName }}",
@@ -137,19 +281,144 @@
             "companyLinkedin": "={{ $json.companyLinkedin }}",
             "sourceUrl": "={{ $json.sourceUrl }}",
             "sourceType": "={{ $json.sourceType }}"
-          }
+          },
+          "schema": [
+            {
+              "id": "domain",
+              "displayName": "domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "companyName",
+              "displayName": "companyName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "deliverabilityStatus",
+              "displayName": "deliverabilityStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "isPersonal",
+              "displayName": "isPersonal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "role",
+              "displayName": "role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mxHost",
+              "displayName": "mxHost",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "hasSpf",
+              "displayName": "hasSpf",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "hasDmarc",
+              "displayName": "hasDmarc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "companyLinkedin",
+              "displayName": "companyLinkedin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sourceUrl",
+              "displayName": "sourceUrl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sourceType",
+              "displayName": "sourceType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
         },
         "options": {}
       },
       "id": "a1b2c3d4-0006-4000-8000-000000000006",
-      "name": "Append Verified Leads",
+      "name": "Save Verified Leads",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [1400, 300]
+      "position": [
+        1700,
+        300
+      ],
+      "notes": "Verified Leads header row: domain, companyName, email, deliverabilityStatus, isPersonal, role, mxHost, hasSpf, hasDmarc, companyLinkedin, sourceUrl, sourceType"
     }
   ],
   "connections": {
     "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Workflow Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Settings": {
       "main": [
         [
           {
@@ -197,7 +466,7 @@
       "main": [
         [
           {
-            "node": "Append Verified Leads",
+            "node": "Save Verified Leads",
             "type": "main",
             "index": 0
           }
