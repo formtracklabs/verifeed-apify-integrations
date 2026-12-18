@@ -96,3 +96,11 @@ Run `verifeed/skill-supply-chain-guard` (build 0.1.5) on the 39 raw URLs above w
 ## Cost
 
 - Pilot run platform usage: $0.000123; full run platform usage: $0.000375; total $0.000498.
+
+## Update (18 Dec 2026): NET007 false positive fixed in v0.1.6
+
+- **Fixed and deployed:** the `NET007` false positive on [`huggingface/skills` `hf-cli`](https://raw.githubusercontent.com/huggingface/skills/main/skills/hf-cli/SKILL.md) line 45 (a prefilled `https://huggingface.co/settings/tokens/new?...` token-creation link) was fixed and deployed in **`verifeed/skill-supply-chain-guard` v0.1.6** (build `i19C51pfj6WHRF4EI`).
+- **Verified by live Apify smoke test** on the same `hf-cli` SKILL.md, run `gygubt7OnlkjZrftu` (build 0.1.6, SUCCEEDED, platform usage $0.000115):
+  - `EX001` line 7 (`curl | bash` installer) **still fires accurately**: 1 critical finding, risk score **38**, verdict FAIL.
+  - `NET007` line 45 is **resolved**: no `NET007` finding is reported.
+- The results above (build 0.1.5, risk score 79 for `hf-cli`) are kept unchanged as the original 18 Dec 2026 record.
