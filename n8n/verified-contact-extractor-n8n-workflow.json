@@ -1,0 +1,211 @@
+{
+  "name": "B2B Verified Email & Contact Extractor (Apify + Google Sheets)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Domains",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Read Company Domains",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [460, 300],
+      "notes": "Sheet must have a column named 'domain' (e.g. basecamp.com, hetzner.com)."
+    },
+    {
+      "parameters": {
+        "jsCode": "const urls = $input.all()\n  .map((item) => String(item.json.domain || item.json.website || item.json.url || '').trim())\n  .filter(Boolean);\nreturn [{ json: { urls } }];"
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Batch Domains Array",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/verifeed~verified-contact-extractor/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_API_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ urls: $json.urls, outputMode: 'per_contact', verifyEmails: true, maxPagesPerDomain: 6, maxPdfsPerDomain: 2, useBrowserFallback: true, respectRobotsTxt: true, concurrency: 4 }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Run Verified Contact Extractor (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [920, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-type",
+              "leftValue": "={{ $json.contactType }}",
+              "rightValue": "email",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-mx",
+              "leftValue": "={{ $json.deliverabilityStatus }}",
+              "rightValue": "mx_verified",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0005-4000-8000-000000000005",
+      "name": "Keep MX-Verified Emails",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [1160, 300],
+      "notes": "Keeps both mx_verified (personal) and mx_verified_role (role-based) emails. Change operator to 'equals' 'mx_verified' for personal emails only."
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Verified Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "domain": "={{ $json.domain }}",
+            "companyName": "={{ $json.companyName }}",
+            "email": "={{ $json.value }}",
+            "deliverabilityStatus": "={{ $json.deliverabilityStatus }}",
+            "isPersonal": "={{ $json.isPersonal }}",
+            "role": "={{ $json.role }}",
+            "mxHost": "={{ $json.mxHost }}",
+            "hasSpf": "={{ $json.hasSpf }}",
+            "hasDmarc": "={{ $json.hasDmarc }}",
+            "companyLinkedin": "={{ $json.companyLinkedin }}",
+            "sourceUrl": "={{ $json.sourceUrl }}",
+            "sourceType": "={{ $json.sourceType }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0006-4000-8000-000000000006",
+      "name": "Append Verified Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1400, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Company Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Company Domains": {
+      "main": [
+        [
+          {
+            "node": "Batch Domains Array",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Batch Domains Array": {
+      "main": [
+        [
+          {
+            "node": "Run Verified Contact Extractor (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Verified Contact Extractor (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Keep MX-Verified Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep MX-Verified Emails": {
+      "main": [
+        [
+          {
+            "node": "Append Verified Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

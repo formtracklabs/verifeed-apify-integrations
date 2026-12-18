@@ -1,1 +1,25 @@
-# verifeed-apify-integrations
+# Verifeed Apify Integrations (n8n Workflows & MCP Tools)
+
+Ready-to-use **n8n automation templates** and **Model Context Protocol (MCP)** configurations for the [Verifeed Apify Actor portfolio](https://apify.com/verifeed).
+
+## Live Actors & Verified Benchmarks
+
+| Actor | Category | Verified Benchmark | Pricing | Store Link |
+|---|---|---|---|---|
+| **Website Contact & Verified Email Extractor** | Lead Gen / B2B | **172/200 OK (86%) · 99.73% MX-valid (752/754)** · $0.031 compute/200 sites | `$0.002/domain` (`$0` dead/WAF/social-only) | [Apify Store](https://apify.com/verifeed/verified-contact-extractor) |
+| **Claim Receipt** | AI Verification / RAG | **60/60 (100%) strict accuracy · 0/20 false `SUPPORTED`** · 60/60 SHA-256 intact | `$0.01/claim` | [Apify Store](https://apify.com/verifeed/claim-receipt) |
+| **Skill Supply-Chain Guard** | AI Agent / MCP Security | **45/45 (100%) accuracy · 15/15 attacks caught · 0 false fails on Trail of Bits & Anthropic** | `$0.01/target` | [Apify Store](https://apify.com/verifeed/skill-supply-chain-guard) |
+
+## What's Included
+
+- **[`n8n/`](./n8n/):** One-click importable n8n workflow (`Google Sheets` → `verifeed/verified-contact-extractor` → `MX-verified` filter → `Verified Leads`) plus setup guide.
+- **[`mcp/`](./mcp/):** Ready-to-paste `mcp-config.json` to connect all 3 Actors into Cursor, Claude Desktop, or LangGraph via Apify MCP.
+
+## Public Examples
+
+- [B2B Verified Email Extractor Example](https://apify.com/verifeed/verified-contact-extractor/examples/b2b-verified-email-extractor)
+- [EU `/impressum` & PDF Contact Extractor Example](https://apify.com/verifeed/verified-contact-extractor/examples/eu-impressum-pdf-contact-extractor)
+- [AI Agent Fact-Check & Citation Verifier Example](https://apify.com/verifeed/claim-receipt/examples/ai-agent-fact-check-citation-verifier)
+- [PDF Policy & Compliance Claim Verifier Example](https://apify.com/verifeed/claim-receipt/examples/pdf-policy-compliance-claim-verifier)
+- [MCP Server Security Scanner Example](https://apify.com/verifeed/skill-supply-chain-guard/examples/mcp-server-security-scanner)
+- [AI Agent Skill Supply-Chain Audit Example](https://apify.com/verifeed/skill-supply-chain-guard/examples/ai-agent-skill-audit)
