@@ -23,3 +23,7 @@ Ready-to-use **n8n automation templates** and **Model Context Protocol (MCP)** c
 - [PDF Policy & Compliance Claim Verifier Example](https://apify.com/verifeed/claim-receipt/examples/pdf-policy-compliance-claim-verifier)
 - [MCP Server Security Scanner Example](https://apify.com/verifeed/skill-supply-chain-guard/examples/mcp-server-security-scanner)
 - [AI Agent Skill Supply-Chain Audit Example](https://apify.com/verifeed/skill-supply-chain-guard/examples/ai-agent-skill-audit)
+
+## Benchmarks & Public Audits
+
+- [Public SKILL.md Security Audit (39 files, Dec 2026)](benchmarks/skill-audit-2026-12/REPORT.md)
