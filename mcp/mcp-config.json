@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "verifeed-apify-actors": {
-      "url": "https://mcp.apify.com/?actors=verifeed/verified-contact-extractor,verifeed/claim-receipt,verifeed/skill-supply-chain-guard",
+      "url": "https://mcp.apify.com/?tools=verifeed/verified-contact-extractor,verifeed/claim-receipt,verifeed/skill-supply-chain-guard",
       "headers": {
         "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
       }
