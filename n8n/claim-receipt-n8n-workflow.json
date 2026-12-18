@@ -1,0 +1,558 @@
+{
+  "name": "Claim Receipt - Citation & Claim-Support Verifier (Apify + Google Sheets)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Claim receipts from cited URLs into Google Sheets\n\n### How it works\nFor editorial, research and RAG teams that keep claims and the URLs they cite in a sheet. This workflow reads the **Claims** tab, gives every claim a stable id, and sends one batch to the Apify Actor **verifeed/claim-receipt**. The Actor opens each cited page (HTML, PDF, or JavaScript-rendered) and returns a verdict plus a tamper-evident SHA-256 receipt. Receipts are saved to the **Claim Receipts** tab. Any verdict other than SUPPORTED is posted to Slack.\n\nThe Actor fetches each URL once, even when several claims cite it, and echoes the id you send. The id is what keeps those claims apart on the sheet, so a blank id is filled with a stable hash of the claim and URL.\n\n**Verdicts:** SUPPORTED, PARTIAL, REQUIRES_HUMAN_JUDGMENT, CONTRADICTED, UNSUPPORTED, DEAD_LINK, BLOCKED_OR_UNFETCHABLE, INVALID_INPUT.\n\n**Verified benchmark (build 0.2.2):** 60/60 (100%) strict accuracy, 0/20 false SUPPORTED, 60/60 SHA-256 receipts intact. Current release 0.2.4.\n\n**Cost:** $0.01 per claim for a definitive verdict (SUPPORTED, PARTIAL, CONTRADICTED, UNSUPPORTED, DEAD_LINK). REQUIRES_HUMAN_JUDGMENT, BLOCKED_OR_UNFETCHABLE and INVALID_INPUT are free, plus a small Apify Actor-start fee.\n\n### Setup\n1. Create a Google Sheet with a tab **Claims** (headers `id`, `claim`, `url`; `id` may be blank) and a tab **Claim Receipts** with the headers listed on the save node.\n2. In **Workflow Settings**, replace `YOUR_GOOGLE_SHEET_ID` and check the tab names, timeout, cap and Slack channel.\n3. Connect your Google Sheets credential on **Read Claims** and **Save Claim Receipts**.\n4. On **Run Claim Receipt (Apify)**, create a **Bearer Auth** credential and paste your Apify API token (Apify Console > Settings > API & Integrations).\n5. Connect a Slack credential on **Optional Slack Alert**, or disconnect that node.\n6. Click **Execute workflow** and check the Claim Receipts tab.\n\n### Customization\nEdit rows on the Claims tab. `timeoutSecs` (default 15, range 3-120) is the per-URL fetch timeout. `maxClaims` (default 100, max 1000) refuses a sheet that is larger than the cap. Leave `failRunOnVerdict` at NONE so every receipt comes back; Slack is the review gate.\n\n### Limitations\nApify's synchronous endpoint returns within about 300 seconds. The 60-claim benchmark finished in 43.8 s, so split large sheets. Do not enable retry on the Apify node: a second call can charge definitive verdicts again. Re-running updates the row with the same id.",
+        "height": 1240,
+        "width": 640,
+        "color": 1
+      },
+      "id": "b7c1a9e2-0101-4000-8000-000000000101",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Load claims and assign stable ids\nReads the Claims tab and builds one batch. Each claim gets a stable id (the sheet id, or a hash of claim + url) because the Actor groups fetches by URL.",
+        "height": 320,
+        "width": 1240,
+        "color": 7
+      },
+      "id": "b7c1a9e2-0102-4000-8000-000000000102",
+      "name": "Section: Input",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Verify each claim against its cited URL\nCalls the Actor synchronously. One dataset row comes back per claim, with a verdict, an evidence passage and a SHA-256 receipt.",
+        "height": 320,
+        "width": 320,
+        "color": 7
+      },
+      "id": "b7c1a9e2-0103-4000-8000-000000000103",
+      "name": "Section: Verify",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Save receipts and flag anything that is not SUPPORTED\nAppend or Update matched on id, so a re-run updates the same receipt. The Slack branch only receives verdicts other than SUPPORTED.",
+        "height": 560,
+        "width": 640,
+        "color": 7
+      },
+      "id": "b7c1a9e2-0104-4000-8000-000000000104",
+      "name": "Section: Output",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1800,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Setup: Apify API token\nCreate a **Bearer Auth** credential here and paste your Apify API token. Never paste the token into the URL or headers.",
+        "height": 180,
+        "width": 320,
+        "color": 3
+      },
+      "id": "b7c1a9e2-0105-4000-8000-000000000105",
+      "name": "Warning: Apify token",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        520
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b7c1a9e2-0001-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        200,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s1",
+              "name": "spreadsheetId",
+              "value": "YOUR_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "s2",
+              "name": "inputSheetName",
+              "value": "Claims",
+              "type": "string"
+            },
+            {
+              "id": "s3",
+              "name": "outputSheetName",
+              "value": "Claim Receipts",
+              "type": "string"
+            },
+            {
+              "id": "s4",
+              "name": "failRunOnVerdict",
+              "value": "NONE",
+              "type": "string"
+            },
+            {
+              "id": "s5",
+              "name": "includePageExcerpt",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "s6",
+              "name": "timeoutSecs",
+              "value": 15,
+              "type": "number"
+            },
+            {
+              "id": "s7",
+              "name": "maxClaims",
+              "value": 100,
+              "type": "number"
+            },
+            {
+              "id": "s8",
+              "name": "slackChannel",
+              "value": "#claim-review",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b7c1a9e2-0002-4000-8000-000000000002",
+      "name": "Workflow Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        500,
+        280
+      ],
+      "notes": "Replace YOUR_GOOGLE_SHEET_ID with the ID from your Google Sheet URL. Leave failRunOnVerdict at NONE so the synchronous call returns every receipt."
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $json.inputSheetName }}",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "b7c1a9e2-0003-4000-8000-000000000003",
+      "name": "Read Claims",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        800,
+        280
+      ],
+      "notes": "Columns: id (optional), claim, url. A blank id is filled before the Actor call."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const settings = $('Workflow Settings').first().json;\n\nfunction stableId(claim, url) {\n  // The Actor fetches each URL once and can group several claims under it.\n  // A stable id (the sheet value, or this hash) is what the upsert matches on.\n  const text = claim + '\\n' + url;\n  let h1 = 0x811c9dc5;\n  let h2 = 0x811c9dc5;\n  for (let i = 0; i < text.length; i++) {\n    const code = text.charCodeAt(i);\n    h1 ^= code;\n    h1 = Math.imul(h1, 0x01000193);\n    h2 ^= code;\n    h2 = Math.imul(h2, 0x85ebca6b);\n  }\n  const hex = (n) => (n >>> 0).toString(16).padStart(8, '0');\n  return 'c_' + hex(h1) + hex(h2);\n}\n\nconst timeoutSecs = Number(settings.timeoutSecs);\nif (!Number.isInteger(timeoutSecs) || timeoutSecs < 3 || timeoutSecs > 120) {\n  throw new Error('timeoutSecs in Workflow Settings must be a whole number from 3 to 120.');\n}\nconst maxClaims = Number(settings.maxClaims);\nif (!Number.isInteger(maxClaims) || maxClaims < 1 || maxClaims > 1000) {\n  throw new Error('maxClaims in Workflow Settings must be a whole number from 1 to 1000.');\n}\nconst failRunOnVerdict = String(settings.failRunOnVerdict || 'NONE').trim().toUpperCase();\nconst verdictGates = ['NONE', 'DEAD_LINK', 'CONTRADICTED', 'UNSUPPORTED'];\nif (!verdictGates.includes(failRunOnVerdict)) {\n  throw new Error('failRunOnVerdict must be one of: NONE, DEAD_LINK, CONTRADICTED, UNSUPPORTED.');\n}\n\nconst claims = [];\nconst seen = new Set();\nlet rowNumber = 0;\nfor (const item of $input.all()) {\n  rowNumber += 1;\n  const row = item.json || {};\n  const claim = String(row.claim || row.Claim || '').trim();\n  const url = String(row.url || row.URL || '').trim();\n  if (!claim && !url) continue;\n  if (!claim || !url) {\n    throw new Error('Claims row ' + rowNumber + ' needs both claim and url.');\n  }\n  const given = String(row.id || row.ID || '').trim();\n  const id = given || stableId(claim, url);\n  if (seen.has(id)) {\n    throw new Error('Duplicate claim id \"' + id + '\". Each claim needs its own id because the Actor groups work by URL.');\n  }\n  seen.add(id);\n  claims.push({ id, claim, url });\n}\nif (claims.length === 0) {\n  throw new Error('No claims found. The Claims tab needs columns named claim and url. id is optional and is reused when you run again.');\n}\nif (claims.length > maxClaims) {\n  throw new Error('The Claims tab has ' + claims.length + ' claims, which is above maxClaims (' + maxClaims + '). Raise maxClaims or split the sheet. The synchronous Apify call must finish within 300 seconds.');\n}\n\nreturn [{\n  json: {\n    claims,\n    failRunOnVerdict,\n    includePageExcerpt: settings.includePageExcerpt !== false,\n    timeoutSecs,\n    maxClaims,\n  },\n}];\n"
+      },
+      "id": "b7c1a9e2-0004-4000-8000-000000000004",
+      "name": "Build Claims Batch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        280
+      ],
+      "notes": "Assigns a stable id because the Actor groups fetches by URL and echoes id."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/verifeed~claim-receipt/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ claims: $json.claims, failRunOnVerdict: $json.failRunOnVerdict, includePageExcerpt: $json.includePageExcerpt, timeoutSecs: $json.timeoutSecs, maxClaims: $json.maxClaims }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "b7c1a9e2-0005-4000-8000-000000000005",
+      "name": "Run Claim Receipt (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1480,
+        280
+      ],
+      "notes": "Create a Bearer Auth credential with your Apify API token. Do not put the token in the URL or enable retry."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const sent = $('Build Claims Batch').first().json.claims || [];\nconst idByClaimUrl = new Map(sent.map((claim) => [claim.claim + '\\n' + claim.url, claim.id]));\n\nfunction notesText(notes) {\n  if (notes == null) return '';\n  if (Array.isArray(notes)) {\n    return notes.map((note) => (typeof note === 'string' ? note : JSON.stringify(note))).join(' | ');\n  }\n  return typeof notes === 'string' ? notes : JSON.stringify(notes);\n}\n\nreturn $input.all().map((item) => {\n  const row = item.json || {};\n  const claim = row.claim == null ? '' : String(row.claim);\n  const url = row.url == null ? '' : String(row.url);\n  const id = String(row.id || idByClaimUrl.get(claim + '\\n' + url) || '');\n  return {\n    json: {\n      id,\n      claim,\n      url,\n      verdict: row.verdict == null ? '' : String(row.verdict),\n      confidence: row.confidence == null ? '' : String(row.confidence),\n      matchScore: row.matchScore == null ? '' : row.matchScore,\n      evidenceSnippet: row.evidenceSnippet == null ? '' : String(row.evidenceSnippet),\n      receiptSha256: String(row.receiptSha256 || row.receiptHash || ''),\n      sourceTextHash: String(row.sourceTextHash || row.pageTextSha256 || ''),\n      httpStatus: row.httpStatus == null ? '' : row.httpStatus,\n      blockReason: row.blockReason == null ? '' : String(row.blockReason),\n      notes: notesText(row.notes),\n      fetchedAt: row.fetchedAt == null ? '' : String(row.fetchedAt),\n    },\n  };\n});\n"
+      },
+      "id": "b7c1a9e2-0006-4000-8000-000000000006",
+      "name": "Format Receipts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        280
+      ],
+      "notes": "Maps Actor fields onto the sheet. receiptSha256 falls back to receiptHash."
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Workflow Settings').first().json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('Workflow Settings').first().json.outputSheetName }}",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "id"
+          ],
+          "value": {
+            "id": "={{ $json.id }}",
+            "claim": "={{ $json.claim }}",
+            "url": "={{ $json.url }}",
+            "verdict": "={{ $json.verdict }}",
+            "confidence": "={{ $json.confidence }}",
+            "matchScore": "={{ $json.matchScore }}",
+            "evidenceSnippet": "={{ $json.evidenceSnippet }}",
+            "receiptSha256": "={{ $json.receiptSha256 }}",
+            "sourceTextHash": "={{ $json.sourceTextHash }}",
+            "httpStatus": "={{ $json.httpStatus }}",
+            "blockReason": "={{ $json.blockReason }}",
+            "notes": "={{ $json.notes }}",
+            "fetchedAt": "={{ $json.fetchedAt }}"
+          },
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "claim",
+              "displayName": "claim",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "verdict",
+              "displayName": "verdict",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "confidence",
+              "displayName": "confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "matchScore",
+              "displayName": "matchScore",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "evidenceSnippet",
+              "displayName": "evidenceSnippet",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "receiptSha256",
+              "displayName": "receiptSha256",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sourceTextHash",
+              "displayName": "sourceTextHash",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "httpStatus",
+              "displayName": "httpStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "blockReason",
+              "displayName": "blockReason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fetchedAt",
+              "displayName": "fetchedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b7c1a9e2-0007-4000-8000-000000000007",
+      "name": "Save Claim Receipts",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2140,
+        280
+      ],
+      "notes": "Claim Receipts header row: id, claim, url, verdict, confidence, matchScore, evidenceSnippet, receiptSha256, sourceTextHash, httpStatus, blockReason, notes, fetchedAt"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-verdict",
+              "leftValue": "={{ $json.verdict }}",
+              "rightValue": "SUPPORTED",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b7c1a9e2-0008-4000-8000-000000000008",
+      "name": "Claims Needing Review?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1840,
+        520
+      ],
+      "notes": "True when the verdict is anything other than SUPPORTED, including PARTIAL, DEAD_LINK and BLOCKED_OR_UNFETCHABLE."
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Workflow Settings').first().json.slackChannel }}",
+          "mode": "name"
+        },
+        "text": "={{ 'Claim needs review' + '\\nVerdict: ' + $json.verdict + ' (' + $json.confidence + ', score ' + $json.matchScore + ')' + '\\nID: ' + $json.id + '\\nClaim: ' + $json.claim + '\\nURL: ' + $json.url + '\\nHTTP: ' + $json.httpStatus + '\\nBlock: ' + $json.blockReason + '\\nEvidence: ' + String($json.evidenceSnippet || '').slice(0, 400) + '\\nReceipt SHA-256: ' + $json.receiptSha256 }}",
+        "otherOptions": {}
+      },
+      "id": "b7c1a9e2-0009-4000-8000-000000000009",
+      "name": "Optional Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2140,
+        520
+      ],
+      "notes": "Optional. Connect a Slack credential, or disconnect this node. A Slack error does not roll back the sheet write.",
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Workflow Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Settings": {
+      "main": [
+        [
+          {
+            "node": "Read Claims",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Claims": {
+      "main": [
+        [
+          {
+            "node": "Build Claims Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Claims Batch": {
+      "main": [
+        [
+          {
+            "node": "Run Claim Receipt (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Claim Receipt (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Format Receipts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Receipts": {
+      "main": [
+        [
+          {
+            "node": "Save Claim Receipts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Claims Needing Review?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claims Needing Review?": {
+      "main": [
+        [
+          {
+            "node": "Optional Slack Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
