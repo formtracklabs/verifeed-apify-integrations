@@ -17,12 +17,16 @@ Ready-to-use **n8n automation templates** and **Model Context Protocol (MCP)** c
 
 ## Ready-to-Use Kit & Done-For-You Audits
 
-1. **Ready-to-Import Automation Kit ($19, instant ZIP download on Gumroad):**
+1. **Ready-to-Import Automation Kit ($9, instant ZIP download on Gumroad):**
    - [Verifeed AI Verification & Security Automation Kit (n8n + MCP)](https://hammoudconsult.gumroad.com/l/verifeed-ai-automation-kit) — includes both ready-to-import n8n workflows (`skill-supply-chain-guard` and `claim-receipt`), drop-in Cursor & Claude Desktop MCP configs, and a 5-minute quickstart guide.
 2. **Done-For-You Audits on Upwork (Fixed-Price Project Catalog):**
-   - [AI Agent Skill, SKILL.md & MCP Static Security Audit ($60–$250)](https://www.upwork.com/services/product/2135611687745533323)
-   - [AI Content & URL Citation Fact-Check Audit with Evidence Report ($40–$180)](https://www.upwork.com/services/product/2135610291131868499)
-   - [CRM Email List Cleaning & MX Deliverability Audit ($30–$150)](https://www.upwork.com/services/product/2135607623438326757)
+   - [CRM Email List Cleaning & MX Deliverability Audit (from $15)](https://www.upwork.com/services/product/2135607623438326757)
+   - [AI Content & URL Citation Fact-Check Audit (from $20)](https://www.upwork.com/services/product/2135610291131868499)
+   - [AI Agent Skill, SKILL.md & MCP Server Static Security Audit (from $25)](https://www.upwork.com/services/product/2135611687745533323)
+3. **Done-For-You Services on Freelancer.com:**
+   - [CRM Email Cleaning & MX Deliverability Audit ($15)](https://www.freelancer.com/service/email_marketing/crm-email-cleaning-and-mx-deliverability-audit)
+   - [AI Content & URL Citation Fact-Check Audit ($20)](https://www.freelancer.com/service/fact_checking/ai-content-and-url-citation-fact-check-audit)
+   - [AI Agent Skill & MCP Server Security Audit ($25)](https://www.freelancer.com/service/web_security/ai-agent-skill-and-mcp-server-security-audit)
 
 ## Public Examples
 
