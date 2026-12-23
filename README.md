@@ -15,6 +15,15 @@ Ready-to-use **n8n automation templates** and **Model Context Protocol (MCP)** c
 - **[`n8n/`](./n8n/):** Creator-ready n8n workflows for all 3 Actors ([verified contacts](./n8n/verified-contact-extractor-n8n-workflow.json), [claim receipts](./n8n/claim-receipt-n8n-workflow.json), [skill supply-chain audit](./n8n/skill-supply-chain-guard-n8n-workflow.json)) plus the [setup guide](./n8n/README.md).
 - **[`mcp/`](./mcp/):** Ready-to-paste `mcp-config.json` to connect all 3 Actors into Cursor, Claude Desktop, or LangGraph via Apify MCP.
 
+## Ready-to-Use Kit & Done-For-You Audits
+
+1. **Ready-to-Import Automation Kit ($19, instant ZIP download on Gumroad):**
+   - [Verifeed AI Verification & Security Automation Kit (n8n + MCP)](https://hammoudconsult.gumroad.com/l/verifeed-ai-automation-kit) — includes both ready-to-import n8n workflows (`skill-supply-chain-guard` and `claim-receipt`), drop-in Cursor & Claude Desktop MCP configs, and a 5-minute quickstart guide.
+2. **Done-For-You Audits on Upwork (Fixed-Price Project Catalog):**
+   - [AI Agent Skill, SKILL.md & MCP Static Security Audit ($60–$250)](https://www.upwork.com/services/product/2135611687745533323)
+   - [AI Content & URL Citation Fact-Check Audit with Evidence Report ($40–$180)](https://www.upwork.com/services/product/2135610291131868499)
+   - [CRM Email List Cleaning & MX Deliverability Audit ($30–$150)](https://www.upwork.com/services/product/2135607623438326757)
+
 ## Public Examples
 
 - [B2B Verified Email Extractor Example](https://apify.com/verifeed/verified-contact-extractor/examples/b2b-verified-email-extractor)
