@@ -35,11 +35,11 @@ SkillGuard Live is a static pre-install inspection, not a runtime sandbox.
 ## Ready-to-Use Kit & Done-For-You Audits
 
 1. **Ready-to-Import Automation Kit ($9, instant ZIP download on Gumroad):**
-   - [Verifeed AI Verification & Security Automation Kit (n8n + MCP)](https://hammoudconsult.gumroad.com/l/verifeed-ai-automation-kit) — includes both ready-to-import n8n workflows (`skill-supply-chain-guard` and `claim-receipt`), drop-in Cursor & Claude Desktop MCP configs, and a 5-minute quickstart guide.
+   - [Verifeed AI Verification & Security Automation Kit (n8n + MCP)](https://hammoudconsult.gumroad.com/l/verifeed-ai-automation-kit). Includes both ready-to-import n8n workflows (`skill-supply-chain-guard` and `claim-receipt`), drop-in Cursor & Claude Desktop MCP configs, and a 5-minute quickstart guide.
 2. **Done-For-You Audits on Upwork (Fixed-Price Project Catalog):**
-   - [CRM Email List Cleaning & MX Deliverability Audit (from $15)](https://www.upwork.com/services/product/2135607623438326757)
-   - [AI Content & URL Citation Fact-Check Audit (from $20)](https://www.upwork.com/services/product/2135610291131868499)
-   - [AI Agent Skill, SKILL.md & MCP Server Static Security Audit (from $25)](https://www.upwork.com/services/product/2135611687745533323)
+   - [CRM Email List Cleaning & MX Deliverability Audit (Starter from $30)](https://www.upwork.com/services/product/2135607623438326757)
+   - [AI Content & URL Citation Fact-Check Audit (Starter from $40)](https://www.upwork.com/services/product/2135610291131868499)
+   - [AI Agent Skill, SKILL.md & MCP Server Static Security Audit (Starter from $60)](https://www.upwork.com/services/product/2135611687745533323)
 3. **Done-For-You Services on Freelancer.com:**
    - [CRM Email Cleaning & MX Deliverability Audit ($15)](https://www.freelancer.com/service/email_marketing/crm-email-cleaning-and-mx-deliverability-audit)
    - [AI Content & URL Citation Fact-Check Audit ($20)](https://www.freelancer.com/service/fact_checking/ai-content-and-url-citation-fact-check-audit)
