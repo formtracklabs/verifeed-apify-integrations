@@ -57,18 +57,23 @@ Limits:
 
 ## Escalation
 
-Free: 3 scans/IP/24h -> Batch/CI/MCP: Apify Actor $0.01/target (failed targets free) -> Ready-made n8n+MCP kit: Gumroad $9.
+Free: 3 scans/IP/24h -> Batch/CI/MCP: Apify Actor $0.01 per target; first 500 targets/month free on Apify's Free plan ($5 monthly credit); failed targets free -> Ready-made n8n+MCP kit: Gumroad $9.
 
 ## Benchmark
 
-- Public benchmark JSON (30 repos): https://skillguard-live.apps.grok.bot/benchmark.json
+- Public benchmark JSON: https://skillguard-live.apps.grok.bot/benchmark.json
 - Per-repo reports: https://skillguard-live.apps.grok.bot/r/{owner}/{repo}
+- Scope: 27 distinct GitHub repos (30 scan targets), 6,901 files scanned. modelcontextprotocol/servers accounts for 4 sub-folder targets, and awslabs/mcp covers 1 server target of 12 files.
+- Results (engine v0.1.8, recorded 2026-12-23 UTC): 24 PASS / 6 WARN / 0 FAIL, 237 findings across 30 targets.
+- Verdict rules (engine v0.1.8): FAIL = any critical finding, or 3 or more high findings, or 2 or more high findings with risk score 35 or higher. WARN = any high or medium finding, or risk score 15 or higher, without meeting the FAIL rule.
+- Known review hints and false positives: WARN results are review hints, not confirmed malware. PI001 (low) on trailofbits/skills matches a defensive blocklist regex. SEC004 (low) on ChromeDevTools/chrome-devtools-mcp flags the public CrUX API key. openai/skills is WARN with review hints.
+- The snapshot records commit: null for every target, so it cannot be re-run against the exact same commits.
 
 ## Links
 
 - GitHub repository: https://github.com/formtracklabs/verifeed-apify-integrations
 - Installable skill: https://github.com/formtracklabs/verifeed-apify-integrations/blob/main/skills/verifeed-skillguard/SKILL.md
-- Apify Actor ($0.01/target, failed targets free): https://apify.com/verifeed/skill-supply-chain-guard
+- Apify Actor ($0.01 per target; first 500 targets/month free on Apify's Free plan; failed targets free): https://apify.com/verifeed/skill-supply-chain-guard
 - Apify Actor, verified contact extractor: https://apify.com/verifeed/verified-contact-extractor
 - Apify Actor, claim receipt: https://apify.com/verifeed/claim-receipt
 - n8n & MCP Automation Kit ($9): https://hammoudconsult.gumroad.com/l/verifeed-ai-automation-kit

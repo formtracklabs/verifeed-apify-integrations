@@ -35,12 +35,12 @@ curl -X POST https://skillguard-live.apps.grok.bot/api/scan \
 |---|---|---|---|---|
 | **Website Contact & Verified Email Extractor** | Lead Gen / B2B | **172/200 OK (86%) \| 99.73% MX-valid (752/754)** \| $0.031 compute/200 sites | `$0.002/domain` (`$0` dead/WAF/social-only) | [Apify Store](https://apify.com/verifeed/verified-contact-extractor) |
 | **Claim Receipt** | AI Verification / RAG | **60/60 (100%) strict accuracy \| 0/20 false `SUPPORTED`** \| 60/60 SHA-256 intact | `$0.01/claim` | [Apify Store](https://apify.com/verifeed/claim-receipt) |
-| **Skill Supply-Chain Guard** | AI Agent / MCP Security | **45/45 (100%) accuracy \| 15/15 attacks caught \| 0 false fails on Trail of Bits & Anthropic** | `$0.01/target` | [Apify Store](https://apify.com/verifeed/skill-supply-chain-guard) |
-| **Verifeed SkillGuard Live** (free web scanner, engine v0.1.8) | AI Agent / MCP Security | **30 public skill & MCP repos \| 6,901 files \| 24 PASS / 6 WARN / 0 FAIL** (recorded 2026-12-23 UTC) | Free, 3 scans/day | [skillguard-live.apps.grok.bot](https://skillguard-live.apps.grok.bot) |
+| **Skill Supply-Chain Guard** (Verifeed SkillGuard engine v0.1.8) | AI Agent / MCP Security | **27 distinct GitHub repos (30 scan targets) \| 6,901 files \| 24 PASS / 6 WARN / 0 FAIL \| 237 findings** (recorded 2026-12-23 UTC) | `$0.01/target`; first 500 targets/month free on Apify's Free plan | [Apify Store](https://apify.com/verifeed/skill-supply-chain-guard) |
+| **Verifeed SkillGuard Live** (free web scanner, engine v0.1.8) | AI Agent / MCP Security | **27 distinct GitHub repos (30 scan targets) \| 6,901 files \| 24 PASS / 6 WARN / 0 FAIL** (recorded 2026-12-23 UTC) | Free, 3 scans/day | [skillguard-live.apps.grok.bot](https://skillguard-live.apps.grok.bot) |
 
 ## Verifeed SkillGuard Live: Free Browser Scanner (Engine v0.1.8)
 
-Try the scanner before installing anything: **[https://skillguard-live.apps.grok.bot](https://skillguard-live.apps.grok.bot)**. Paste a GitHub URL, a `SKILL.md`, an `mcp.json` or script text and get a PASS / WARN / FAIL verdict with rule IDs, file paths and line numbers. It is free for 3 scans per day. For unlimited batch, CI or MCP scans, use the [Skill Supply-Chain Guard Actor on Apify](https://apify.com/verifeed/skill-supply-chain-guard) at $0.01 per target.
+Try the scanner before installing anything: **[https://skillguard-live.apps.grok.bot](https://skillguard-live.apps.grok.bot)**. Paste a GitHub URL, a `SKILL.md`, an `mcp.json` or script text and get a PASS / WARN / FAIL verdict with rule IDs, file paths and line numbers. It is free for 3 scans per day. For unlimited batch, CI or MCP scans, use the [Skill Supply-Chain Guard Actor on Apify](https://apify.com/verifeed/skill-supply-chain-guard) at $0.01 per target; the first 500 targets/month are free on Apify's Free plan ($5 monthly credit).
 
 **Engine v0.1.8 highlights** (deterministic static analysis, no LLM):
 
@@ -50,7 +50,11 @@ Try the scanner before installing anything: **[https://skillguard-live.apps.grok
 - `COR001` chain checks: credential access combined with an outbound request in the same file.
 - Linear-time de-obfuscation (`rtFlatten`) and string-reconstruction unfolding (`rtFoldStrings`), plus SSRF-safe manual redirect checks on every hop.
 
-**Verified 30-repo benchmark (engine v0.1.8, recorded 2026-12-23 UTC):** 30 public skill and MCP repositories, 6,901 files scanned in 17.0 s combined engine time, 24 PASS / 6 WARN / 0 FAIL, 237 findings. The WARN results are review hints (including known false positives such as defensive blocklist regexes). For example, `mvanhorn/last30days-skill` is flagged `SEC002` (medium) because `skills/last30days/scripts/lib/chrome_cookies.py` reads browser cookies. Full write-up: [Dev.to benchmark report](https://dev.to/formtracklabs/i-statically-scanned-30-popular-mcp-servers-and-agent-skill-repos-6901-files-here-is-what-2ca6).
+**Public benchmark (engine v0.1.8, recorded 2026-12-23 UTC):** 27 distinct GitHub repos (30 scan targets), 6,901 files scanned in 17.0 s combined engine time, 24 PASS / 6 WARN / 0 FAIL, 237 findings. `modelcontextprotocol/servers` accounts for 4 of the targets (the src/filesystem, src/git, src/fetch and src/memory sub-folders), and `awslabs/mcp` is scanned as 1 server target of 12 files (src/aws-documentation-mcp-server). The snapshot records `commit: null` for every target, so it cannot be re-run against the exact same commits.
+
+**Verdict rules (engine v0.1.8):** FAIL = any critical finding, or 3 or more high findings, or 2 or more high findings with risk score 35 or higher. WARN = any high or medium finding, or risk score 15 or higher, without meeting the FAIL rule. PASS = no critical, high or medium findings, and risk score below 15.
+
+**Known review hints and false positives:** the 6 WARN results are review hints, not confirmed malware, and some findings are known false positives. `trailofbits/skills` gets `PI001` (low) on a defensive blocklist regex in `plugins/code-improver/evals/structural-escalation/scaffold.sh`. `ChromeDevTools/chrome-devtools-mcp` gets `SEC004` (low) on the public CrUX API key in `src/tools/performance.ts`. `openai/skills` is WARN with review hints. `mvanhorn/last30days-skill` is flagged `SEC002` (medium) because `skills/last30days/scripts/lib/chrome_cookies.py` reads browser cookies. Full write-up: [Dev.to benchmark report](https://dev.to/formtracklabs/i-statically-scanned-30-popular-mcp-servers-and-agent-skill-repos-6901-files-here-is-what-2ca6).
 
 Verifeed SkillGuard Live is a static pre-install inspection, not a runtime sandbox.
 

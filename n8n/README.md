@@ -129,16 +129,16 @@ Manual Trigger                          /
 
 The `targets` field ships as comments only, so importing and executing does not call Apify until you add a real target. Lines starting with `#` are ignored.
 
-### Verified 45-target benchmark (build 0.1.3)
+### Public benchmark (Verifeed SkillGuard engine v0.1.8, recorded 2026-12-23 UTC)
 
-| Group | Result |
+| Item | Result |
 |---|---|
-| Clean targets | **20/20** `PASS` |
-| Malicious targets | **15/15** `FAIL` |
-| Borderline targets | **5/5** `PASS` |
-| Broken URL or SSRF | **5/5** `ERROR`, and free |
-| Current release | **0.1.6** |
-| Price | **$0.01 per target** scanned. Targets that fail to load are free |
+| Scope | **27 distinct GitHub repos (30 scan targets)**, **6,901** files scanned |
+| Verdicts | **24 PASS / 6 WARN / 0 FAIL**, 237 findings |
+| Engine | **v0.1.8** |
+| Price | **$0.01 per target**; first 500 targets/month free on Apify's Free plan ($5 monthly credit). Targets that fail to load are free |
+
+WARN results are review hints, not confirmed malware, and include known false positives (`PI001` on `trailofbits/skills`, `SEC004` on `ChromeDevTools/chrome-devtools-mcp`).
 
 ### Setup
 

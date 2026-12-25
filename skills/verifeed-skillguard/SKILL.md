@@ -33,11 +33,15 @@ Pasted content is capped at 200 KB. The response includes `verdict`, `riskScore`
 
 ## Public baseline
 
-- 30-repo dataset: https://skillguard-live.apps.grok.bot/benchmark.json
+- Public benchmark dataset: https://skillguard-live.apps.grok.bot/benchmark.json
 - Per-repo report: https://skillguard-live.apps.grok.bot/r/{owner}/{repo}
 - Example: https://skillguard-live.apps.grok.bot/r/anthropics/skills
 
-The baseline is an offline snapshot. A live re-scan pulls the latest HEAD.
+The baseline covers 27 distinct GitHub repos (30 scan targets) and 6,901 files. `modelcontextprotocol/servers` accounts for 4 sub-folder targets, and `awslabs/mcp` covers 1 server target of 12 files. Recorded with engine v0.1.8 on 2026-12-23 UTC: 24 PASS / 6 WARN / 0 FAIL, 237 findings across 30 targets.
+
+Verdict rules (engine v0.1.8): FAIL = any critical finding, or 3 or more high findings, or 2 or more high findings with risk score 35 or higher. WARN = any high or medium finding, or risk score 15 or higher, without meeting the FAIL rule. PASS = no critical, high or medium findings, and risk score below 15.
+
+The baseline is an offline snapshot. A live re-scan pulls the latest HEAD. The snapshot records `commit: null` for every target, so it cannot be re-run against the exact same commits.
 
 ## MCP server
 
@@ -65,12 +69,12 @@ https://mcp.apify.com/?tools=verifeed/verified-contact-extractor,verifeed/claim-
 ## Escalation
 
 1. Free: 3 scans per IP per 24 hours at https://skillguard-live.apps.grok.bot/api/scan
-2. Batch, CI, or MCP: Apify Actor https://apify.com/verifeed/skill-supply-chain-guard at $0.01 per successfully scanned target. Failed targets are free.
+2. Batch, CI, or MCP: Apify Actor https://apify.com/verifeed/skill-supply-chain-guard at $0.01 per target; first 500 targets/month free on Apify's Free plan ($5 monthly credit). Failed targets are free.
 3. Ready-made n8n + MCP kit: https://hammoudconsult.gumroad.com/l/verifeed-ai-automation-kit ($9)
 
 ## Limitations
 
-This is static pre-install analysis, not a runtime sandbox. It inspects files and instructions before install. It does not execute the skill or observe runtime behavior. WARN results are review hints and can include false positives, such as defensive blocklist patterns.
+This is static pre-install analysis, not a runtime sandbox. It inspects files and instructions before install. It does not execute the skill or observe runtime behavior. WARN results are review hints and can include false positives. Known cases in the public baseline: `PI001` (low) on `trailofbits/skills`, a defensive blocklist regex; `SEC004` (low) on `ChromeDevTools/chrome-devtools-mcp`, the public CrUX API key; and review hints on `openai/skills`.
 
 ## Links
 
