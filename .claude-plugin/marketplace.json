@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "verifeed-studio",
+  "description": "Verifeed Studio plugins for Claude Code, including the Verifeed SkillGuard pre-install scanner skill.",
+  "owner": {
+    "name": "Verifeed Studio",
+    "url": "https://github.com/formtracklabs"
+  },
+  "plugins": [
+    {
+      "name": "verifeed-skillguard",
+      "source": "./skills/verifeed-skillguard",
+      "description": "Deterministic pre-install static security scanner for third-party AI agent skills (SKILL.md), MCP server repos, and rule files.",
+      "category": "security"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+# Verifeed SkillGuard
+
+Static supply-chain security scanner for AI agent skills (`SKILL.md`), MCP servers, and GitHub repositories.
+
+Engine version: v0.1.8
+
+## When to invoke
+
+- Before installing or running any third-party agent skill (`SKILL.md`), MCP server, or GitHub repository.
+- Before enabling an untrusted Claude/agent rule file or MCP config.
+- After a skill, MCP server, or repository update, to re-scan the latest commit.
+
+## Live REST API
+
+POST https://skillguard-live.apps.grok.bot/api/scan
+
+Content-Type: application/json
+
+The live scan route requires `mode` and does not accept `repoUrl`.
+
+GitHub repository scan. The repository field is `url`. The route also accepts `target` as an alias for `url`.
+
+```bash
+curl -X POST https://skillguard-live.apps.grok.bot/api/scan \
+  -H "Content-Type: application/json" \
+  -d '{"mode":"github","url":"https://github.com/<owner>/<repo>"}'
+```
+
+Paste scan:
+
+{"mode":"paste","filename":"SKILL.md","content":"..."}
+
+Limits:
+- Free: 3 live scans per IP per 24 hours
+- One target per request
+- Pasted content is capped at 200 KB
+
+## MCP
+
+- Official MCP Registry ID: io.github.formtracklabs/verifeed-skillguard
+- Registry search: https://registry.modelcontextprotocol.io/v0/servers?search=verifeed
+- Remote Apify MCP endpoint: https://mcp.apify.com/?tools=verifeed/verified-contact-extractor,verifeed/claim-receipt,verifeed/skill-supply-chain-guard
+- Glama MCP Connector: https://glama.ai/mcp/connectors/com.apify.mcp/verifeed-skill-guard
+
+```json
+{
+  "mcpServers": {
+    "verifeed-skillguard": {
+      "url": "https://mcp.apify.com/?tools=verifeed/verified-contact-extractor,verifeed/claim-receipt,verifeed/skill-supply-chain-guard",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
+      }
+    }
+  }
+}
+```
+
+## Escalation
+
+Free: 3 scans/IP/24h -> Batch/CI/MCP: Apify Actor $0.01/target (failed targets free) -> Ready-made n8n+MCP kit: Gumroad $9.
+
+## Benchmark
+
+- Public benchmark JSON (30 repos): https://skillguard-live.apps.grok.bot/benchmark.json
+- Per-repo reports: https://skillguard-live.apps.grok.bot/r/{owner}/{repo}
+
+## Links
+
+- GitHub repository: https://github.com/formtracklabs/verifeed-apify-integrations
+- Installable skill: https://github.com/formtracklabs/verifeed-apify-integrations/blob/main/skills/verifeed-skillguard/SKILL.md
+- Apify Actor ($0.01/target, failed targets free): https://apify.com/verifeed/skill-supply-chain-guard
+- Apify Actor, verified contact extractor: https://apify.com/verifeed/verified-contact-extractor
+- Apify Actor, claim receipt: https://apify.com/verifeed/claim-receipt
+- n8n & MCP Automation Kit ($9): https://hammoudconsult.gumroad.com/l/verifeed-ai-automation-kit
+- Agent card: https://skillguard-live.apps.grok.bot/.well-known/agent.json
+- Live llms.txt: https://skillguard-live.apps.grok.bot/llms.txt
+
+## Limitations
+
+Static pre-install analysis, not a runtime sandbox.
