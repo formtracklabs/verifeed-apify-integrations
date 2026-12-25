@@ -63,15 +63,15 @@ Verifeed SkillGuard Live is a static pre-install inspection, not a runtime sandb
 - **[`n8n/`](./n8n/):** Creator-ready n8n workflows for all 3 Actors ([verified contacts](./n8n/verified-contact-extractor-n8n-workflow.json), [claim receipts](./n8n/claim-receipt-n8n-workflow.json), [skill supply-chain audit](./n8n/skill-supply-chain-guard-n8n-workflow.json)) plus the [setup guide](./n8n/README.md).
 - **[`mcp/`](./mcp/):** Ready-to-paste `mcp-config.json` to connect all 3 Actors into Cursor, Claude Desktop, or LangGraph via Apify MCP.
 
-## Ready-to-Use Kit & Done-For-You Audits
+## Ready-to-Use CI/CD & Supply-Chain Defense Kit v2.0
 
-1. **Ready-to-Import Automation Kit ($9, instant ZIP download on Gumroad):**
-   - [Verifeed AI Verification & Security Automation Kit (n8n + MCP)](https://hammoudconsult.gumroad.com/l/verifeed-ai-automation-kit). Includes both ready-to-import n8n workflows (`skill-supply-chain-guard` and `claim-receipt`), drop-in Cursor & Claude Desktop MCP configs, and a 5-minute quickstart guide.
-2. **Done-For-You Audits on Upwork (Fixed-Price Project Catalog):**
+1. **Verifeed SkillGuard CI/CD & Supply-Chain Defense Kit v2.0 ($19 one-time, 14-day money back guarantee, instant ZIP download on Gumroad):**
+   - [Verifeed SkillGuard CI/CD & Supply-Chain Defense Kit v2.0](https://hammoudconsult.gumroad.com/l/verifeed-ai-automation-kit). Includes a GitHub Actions SARIF gate, a CLI runner, and policy presets.
+2. **Audits on Upwork (Fixed-Price Project Catalog):**
    - [CRM Email List Cleaning & MX Deliverability Audit (Starter from $30)](https://www.upwork.com/services/product/2135607623438326757)
    - [AI Content & URL Citation Fact-Check Audit (Starter from $40)](https://www.upwork.com/services/product/2135610291131868499)
    - [AI Agent Skill, SKILL.md & MCP Server Static Security Audit (Starter from $60)](https://www.upwork.com/services/product/2135611687745533323)
-3. **Done-For-You Services on Freelancer.com:**
+3. **Services on Freelancer.com:**
    - [CRM Email Cleaning & MX Deliverability Audit ($15)](https://www.freelancer.com/service/email_marketing/crm-email-cleaning-and-mx-deliverability-audit)
    - [AI Content & URL Citation Fact-Check Audit ($20)](https://www.freelancer.com/service/fact_checking/ai-content-and-url-citation-fact-check-audit)
    - [AI Agent Skill & MCP Server Security Audit ($25)](https://www.freelancer.com/service/web_security/ai-agent-skill-and-mcp-server-security-audit)
