@@ -70,7 +70,7 @@ https://mcp.apify.com/?tools=verifeed/verified-contact-extractor,verifeed/claim-
 
 1. Free: 3 scans per IP per 24 hours at https://skillguard-live.apps.grok.bot/api/scan
 2. Batch, CI, or MCP: Apify Actor https://apify.com/verifeed/skill-supply-chain-guard at $0.01 per target; first 500 targets/month free on Apify's Free plan ($5 monthly credit). Failed targets are free.
-3. Ready-made n8n + MCP kit: https://hammoudconsult.gumroad.com/l/verifeed-ai-automation-kit ($9)
+3. CI/CD & Supply-Chain Defense Kit v2.0 (GitHub Actions SARIF gate, CLI runner, policy presets): https://hammoudconsult.gumroad.com/l/verifeed-ai-automation-kit ($19 USD, 14-day money-back guarantee)
 
 ## Limitations
 

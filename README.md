@@ -67,11 +67,7 @@ Verifeed SkillGuard Live is a static pre-install inspection, not a runtime sandb
 
 1. **Verifeed SkillGuard CI/CD & Supply-Chain Defense Kit v2.0 ($19 one-time, 14-day money back guarantee, instant ZIP download on Gumroad):**
    - [Verifeed SkillGuard CI/CD & Supply-Chain Defense Kit v2.0](https://hammoudconsult.gumroad.com/l/verifeed-ai-automation-kit). Includes a GitHub Actions SARIF gate, a CLI runner, and policy presets.
-2. **Audits on Upwork (Fixed-Price Project Catalog):**
-   - [CRM Email List Cleaning & MX Deliverability Audit (Starter from $30)](https://www.upwork.com/services/product/2135607623438326757)
-   - [AI Content & URL Citation Fact-Check Audit (Starter from $40)](https://www.upwork.com/services/product/2135610291131868499)
-   - [AI Agent Skill, SKILL.md & MCP Server Static Security Audit (Starter from $60)](https://www.upwork.com/services/product/2135611687745533323)
-3. **Services on Freelancer.com:**
+2. **Services on Freelancer.com:**
    - [CRM Email Cleaning & MX Deliverability Audit ($15)](https://www.freelancer.com/service/email_marketing/crm-email-cleaning-and-mx-deliverability-audit)
    - [AI Content & URL Citation Fact-Check Audit ($20)](https://www.freelancer.com/service/fact_checking/ai-content-and-url-citation-fact-check-audit)
    - [AI Agent Skill & MCP Server Security Audit ($25)](https://www.freelancer.com/service/web_security/ai-agent-skill-and-mcp-server-security-audit)

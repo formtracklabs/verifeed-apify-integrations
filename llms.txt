@@ -57,7 +57,7 @@ Limits:
 
 ## Escalation
 
-Free: 3 scans/IP/24h -> Batch/CI/MCP: Apify Actor $0.01 per target; first 500 targets/month free on Apify's Free plan ($5 monthly credit); failed targets free -> Ready-made n8n+MCP kit: Gumroad $9.
+Free: 3 scans/IP/24h -> Batch/CI/MCP: Apify Actor $0.01 per target; first 500 targets/month free on Apify's Free plan ($5 monthly credit); failed targets free -> Verifeed SkillGuard CI/CD & Supply-Chain Defense Kit v2.0 (Gumroad $19 USD one-time, 14-day money-back guarantee: GitHub Actions SARIF gate, CLI runner, policy presets): https://hammoudconsult.gumroad.com/l/verifeed-ai-automation-kit
 
 ## Benchmark
 
@@ -76,7 +76,7 @@ Free: 3 scans/IP/24h -> Batch/CI/MCP: Apify Actor $0.01 per target; first 500 ta
 - Apify Actor ($0.01 per target; first 500 targets/month free on Apify's Free plan; failed targets free): https://apify.com/verifeed/skill-supply-chain-guard
 - Apify Actor, verified contact extractor: https://apify.com/verifeed/verified-contact-extractor
 - Apify Actor, claim receipt: https://apify.com/verifeed/claim-receipt
-- n8n & MCP Automation Kit ($9): https://hammoudconsult.gumroad.com/l/verifeed-ai-automation-kit
+- Verifeed SkillGuard CI/CD & Supply-Chain Defense Kit v2.0 (Gumroad $19 USD one-time, 14-day money-back guarantee: GitHub Actions SARIF gate, CLI runner, policy presets): https://hammoudconsult.gumroad.com/l/verifeed-ai-automation-kit
 - Agent card: https://skillguard-live.apps.grok.bot/.well-known/agent.json
 - Live llms.txt: https://skillguard-live.apps.grok.bot/llms.txt
 
