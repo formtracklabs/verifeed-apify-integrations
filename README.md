@@ -5,7 +5,7 @@ Ready-to-use **n8n automation templates** and **Model Context Protocol (MCP)** c
 ## Quick Start for AI Agents & Developers
 
 - **Official MCP Registry:** `io.github.formtracklabs/verifeed-skillguard` ([live registry entry](https://registry.modelcontextprotocol.io/v0/servers?search=verifeed))
-- **Glama Remote Connector:** [Verifeed SkillGuard on Glama](https://glama.ai/mcp/connectors/com.apify.mcp/verifeed-skill-guard)
+- **Glama Remote Connector:** [Verifeed SkillGuard on Glama](https://glama.ai/mcp/connectors/io.github.formtracklabs/verifeed-skillguard)
 - **Agent discovery files:** [`/llms.txt`](https://skillguard-live.apps.grok.bot/llms.txt) | [`/.well-known/agent.json`](https://skillguard-live.apps.grok.bot/.well-known/agent.json)
 
 ### 1. Direct REST scan (free, no API key required - 3 scans/day)
@@ -33,8 +33,8 @@ curl -X POST https://skillguard-live.apps.grok.bot/api/scan \
 
 | Actor | Category | Verified Benchmark | Pricing | Store Link |
 |---|---|---|---|---|
-| **Website Contact & Verified Email Extractor** | Lead Gen / B2B | **172/200 OK (86%) \| 99.73% MX-valid (752/754)** \| $0.031 compute/200 sites | `$0.002/domain` (`$0` dead/WAF/social-only) | [Apify Store](https://apify.com/verifeed/verified-contact-extractor) |
-| **Claim Receipt** | AI Verification / RAG | **60/60 (100%) strict accuracy \| 0/20 false `SUPPORTED`** \| 60/60 SHA-256 intact | `$0.01/claim` | [Apify Store](https://apify.com/verifeed/claim-receipt) |
+| **Website Contact & Email Extractor, email domain checked (MX)** | Lead Gen / B2B | **172/200 OK (86%) \| 99.73% MX-valid (752/754)** \| $0.031 compute/200 sites | `$0.001/domain` (`$0` dead/WAF/social-only) | [Apify Store](https://apify.com/verifeed/verified-contact-extractor) |
+| **Claim Receipt** | AI Verification / RAG | No accuracy figure published for the current build. Each claim gets an evidence passage and a SHA-256 receipt | `$0.01/claim` | [Apify Store](https://apify.com/verifeed/claim-receipt) |
 | **Skill Supply-Chain Guard** (Verifeed SkillGuard engine v0.1.8) | AI Agent / MCP Security | **27 distinct GitHub repos (30 scan targets) \| 6,901 files \| 24 PASS / 6 WARN / 0 FAIL \| 237 findings** (recorded 2026-12-23 UTC) | `$0.01/target`; first 500 targets/month free on Apify's Free plan | [Apify Store](https://apify.com/verifeed/skill-supply-chain-guard) |
 | **Verifeed SkillGuard Live** (free web scanner, engine v0.1.8) | AI Agent / MCP Security | **27 distinct GitHub repos (30 scan targets) \| 6,901 files \| 24 PASS / 6 WARN / 0 FAIL** (recorded 2026-12-23 UTC) | Free, 3 scans/day | [skillguard-live.apps.grok.bot](https://skillguard-live.apps.grok.bot) |
 
@@ -74,7 +74,7 @@ Verifeed SkillGuard Live is a static pre-install inspection, not a runtime sandb
 
 ## Public Examples
 
-- [B2B Verified Email Extractor Example](https://apify.com/verifeed/verified-contact-extractor/examples/b2b-verified-email-extractor)
+- [B2B Email Extractor Example, email domain checked (MX)](https://apify.com/verifeed/verified-contact-extractor/examples/b2b-verified-email-extractor)
 - [EU `/impressum` & PDF Contact Extractor Example](https://apify.com/verifeed/verified-contact-extractor/examples/eu-impressum-pdf-contact-extractor)
 - [AI Agent Fact-Check & Citation Verifier Example](https://apify.com/verifeed/claim-receipt/examples/ai-agent-fact-check-citation-verifier)
 - [PDF Policy & Compliance Claim Verifier Example](https://apify.com/verifeed/claim-receipt/examples/pdf-policy-compliance-claim-verifier)

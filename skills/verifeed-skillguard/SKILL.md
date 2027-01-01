@@ -80,4 +80,4 @@ This is static pre-install analysis, not a runtime sandbox. It inspects files an
 
 - Scanner: https://skillguard-live.apps.grok.bot
 - Source and integrations: https://github.com/formtracklabs/verifeed-apify-integrations
-- Glama connector: https://glama.ai/mcp/connectors/com.apify.mcp/verifeed-skill-guard
+- Glama connector: https://glama.ai/mcp/connectors/io.github.formtracklabs/verifeed-skillguard

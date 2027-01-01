@@ -8,6 +8,6 @@ Add the snippet in `mcp-config.json` to your Cursor (`.cursor/mcp.json`) or Clau
 
 ## Available MCP Tools
 
-1. **`verifeed/verified-contact-extractor`** (`$0.002/domain`, `$0` on dead/blocked/social-only): Extracts B2B emails, phones, and social links with DNS/MX/SPF/DMARC verification, EU `/impressum`, PDFs, and Cloudflare/ROT13 decoding (**99.73% MX-valid** across 200 US & EU companies).
-2. **`verifeed/claim-receipt`** (`$0.01/claim`): Verifies LLM/RAG claims against live web pages and PDFs with deterministic lexical matching and SHA-256 tamper-evident receipts (**60/60 accuracy**, **0% false-claim `SUPPORTED`**).
+1. **`verifeed/verified-contact-extractor`** (`$0.001/domain`, `$0` on dead/blocked/social-only): Extracts B2B emails, email domain checked (MX), phones, and social links, with EU `/impressum`, PDFs, and Cloudflare/ROT13 decoding (**99.73% MX-valid** across 200 US & EU companies).
+2. **`verifeed/claim-receipt`** (`$0.01/claim`): Verifies LLM/RAG claims against live web pages and PDFs with deterministic lexical matching and SHA-256 tamper-evident receipts. Read the evidence passage before you rely on a verdict.
 3. **`verifeed/skill-supply-chain-guard`** (`$0.01/target`): Scans AI agent skills (`SKILL.md`), MCP configs, and GitHub repos for prompt-injection exfiltration, `curl | bash` droppers, obfuscated payloads, and SSRF. Public benchmark with engine v0.1.8: 27 distinct GitHub repos (30 scan targets), 6,901 files, 24 PASS / 6 WARN / 0 FAIL. The first 500 targets/month are free on Apify's Free plan.

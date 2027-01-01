@@ -6,7 +6,7 @@ Three Creator-ready workflows for **n8n**. Each one uses only built-in nodes, ke
 |---|---|---|---|
 | Citation and claim-support receipts | [`claim-receipt-n8n-workflow.json`](./claim-receipt-n8n-workflow.json) | [verifeed/claim-receipt](https://apify.com/verifeed/claim-receipt) | $0.01 per definitive verdict |
 | Weekly skill and MCP audit | [`skill-supply-chain-guard-n8n-workflow.json`](./skill-supply-chain-guard-n8n-workflow.json) | [verifeed/skill-supply-chain-guard](https://apify.com/verifeed/skill-supply-chain-guard) | $0.01 per target scanned |
-| DNS/MX-verified B2B contacts | [`verified-contact-extractor-n8n-workflow.json`](./verified-contact-extractor-n8n-workflow.json) | [verifeed/verified-contact-extractor](https://apify.com/verifeed/verified-contact-extractor) | $0.002 per domain with an email or phone |
+| B2B contacts, email domain checked (MX) | [`verified-contact-extractor-n8n-workflow.json`](./verified-contact-extractor-n8n-workflow.json) | [verifeed/verified-contact-extractor](https://apify.com/verifeed/verified-contact-extractor) | $0.001 per domain with an email or phone |
 
 Shared rules for all three:
 
@@ -35,17 +35,14 @@ Manual Trigger
 
 The Actor fetches each URL once, even when several claims cite it, and echoes the `id` you send. **Build Claims Batch** keeps a sheet `id` when one is present and otherwise assigns a stable id from the claim text and URL, so two claims on the same page stay distinct and a re-run updates the same row.
 
-### Verified 60-claim benchmark (build 0.2.2)
+### Release and price
 
-| Metric | Result |
+| Item | Value |
 |---|---|
-| Strict accuracy | **60/60 (100%)** |
-| False `SUPPORTED` | **0/20** |
-| SHA-256 receipts intact | **60/60** |
 | Current release | **0.2.4** |
 | Price | **$0.01 per claim** for a definitive verdict. `REQUIRES_HUMAN_JUDGMENT`, `BLOCKED_OR_UNFETCHABLE`, and `INVALID_INPUT` are free |
 
-The 60-claim run finished in 43.8 s. Keep one synchronous run near that size. `maxClaims` defaults to 100 and refuses a larger sheet instead of silently dropping rows.
+A run with 60 claims finished in 43.8 s (build 0.2.2). Keep one synchronous run near that size. `maxClaims` defaults to 100 and refuses a larger sheet instead of silently dropping rows.
 
 ### Setup
 
@@ -203,9 +200,9 @@ Actor body sent to `POST https://api.apify.com/v2/acts/verifeed~skill-supply-cha
 - **MCP server scanner example:** https://apify.com/verifeed/skill-supply-chain-guard/examples/mcp-server-security-scanner
 - **AI agent skill audit example:** https://apify.com/verifeed/skill-supply-chain-guard/examples/ai-agent-skill-audit
 
-## Verified B2B contacts
+## B2B contacts (email domain checked)
 
-Import [`verified-contact-extractor-n8n-workflow.json`](./verified-contact-extractor-n8n-workflow.json) to turn a Google Sheet of company domains into DNS/MX-verified B2B emails, company LinkedIn URLs, SPF/DMARC signals, and source URLs using [verifeed/verified-contact-extractor](https://apify.com/verifeed/verified-contact-extractor).
+Import [`verified-contact-extractor-n8n-workflow.json`](./verified-contact-extractor-n8n-workflow.json) to turn a Google Sheet of company domains into B2B emails whose domain is checked by DNS/MX, company LinkedIn URLs, SPF/DMARC signals, and source URLs using [verifeed/verified-contact-extractor](https://apify.com/verifeed/verified-contact-extractor).
 
 ```
 Manual Trigger
@@ -213,7 +210,7 @@ Manual Trigger
   -> Read Company Domains
   -> Batch Domains Array
   -> Run Verified Contact Extractor (Apify)
-  -> Keep MX-Verified Emails
+  -> Keep Emails, Domain Checked (MX)
   -> Save Verified Leads
 ```
 
@@ -224,11 +221,11 @@ The Actor reads the homepage, contact, `/impressum`, and legal pages plus linked
 | Metric | Verified result |
 |---|---|
 | Domains returning contacts (`OK`) | **172 / 200 (86.0%)** |
-| MX-verified email rate | **752 / 754 (99.73%)** |
+| MX-valid domain rate | **752 / 754 (99.73%)** |
 | Emails from `/impressum` and linked PDFs | **139** `/impressum`, **119** PDFs |
 | Obfuscated emails decoded | **68** Cloudflare `data-cfemail`, **37** ROT13/base64/TYPO3 |
 | Apify platform compute (200 domains) | **$0.031 total** (about $0.0156 / 100 domains) |
-| Fair billing | **$0.00 charged** on dead, WAF/CAPTCHA-blocked, timed-out, or social-only domains ($0.002 per domain with a verified email or phone) |
+| Fair billing | **$0.00 charged** on dead, WAF/CAPTCHA-blocked, timed-out, or social-only domains ($0.001 per domain with an email, domain checked (MX), or a phone) |
 
 ### Setup
 
@@ -268,7 +265,7 @@ Actor body:
 |---|---|
 | `domain` | Company domain. |
 | `companyName` | Name taken from the site. |
-| `email` | MX-verified address. Match key. |
+| `email` | Address whose domain has a valid MX record. Match key. |
 | `deliverabilityStatus` | `mx_verified` or `mx_verified_role` after the filter. |
 | `isPersonal` | Personal versus role address. |
 | `role` | Role inferred for the address. |

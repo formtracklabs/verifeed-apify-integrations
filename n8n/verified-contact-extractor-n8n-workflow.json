@@ -1,9 +1,9 @@
 {
-  "name": "B2B Verified Email & Contact Extractor (Apify + Google Sheets)",
+  "name": "B2B Email & Contact Extractor, Email Domain Checked (MX) (Apify + Google Sheets)",
   "nodes": [
     {
       "parameters": {
-        "content": "## Verified B2B emails from company websites to Google Sheets\n\n### How it works\nFor lead-generation teams and agencies that start from a list of company domains. This workflow reads domains from a Google Sheet, sends them in one batch to the Apify Actor **verifeed/verified-contact-extractor**, keeps only emails whose domain passes a live DNS/MX check, and saves them to a **Verified Leads** tab.\n\nThe Actor reads the homepage, contact, /impressum and legal pages plus linked PDFs, decodes Cloudflare-protected and ROT13/TYPO3-obfuscated emails, and records the source URL of every contact. MX checks are domain-level (MX/SPF/DMARC); no SMTP mailbox probing.\n\n**Cost:** $0.002 per domain that returns an email or phone, and $0 on dead, WAF/CAPTCHA-blocked, timed-out or social-only domains. Plus your Apify platform usage.\n\n### Setup\n1. Create a Google Sheet with a tab **Domains** (header `domain`) and a tab **Verified Leads** with the headers listed in the output note.\n2. In **Workflow Settings**, replace `YOUR_GOOGLE_SHEET_ID` and check the tab names.\n3. Connect your Google Sheets credential on both Google Sheets nodes.\n4. On **Run Verified Contact Extractor (Apify)**, create a **Bearer Auth** credential and paste your Apify API token (Apify Console > Settings > API & Integrations).\n5. Click **Execute workflow** and check the Verified Leads tab.\n\n### Customization\nChange domains in the **Domains** tab (a `website` or `url` column also works). Tune pages and PDFs per domain in **Workflow Settings**. See the filter note for personal-only emails.\n\n### Limitations\nApify's synchronous endpoint returns results within about 300 seconds, so keep one run to roughly 80 domains or fewer; split larger lists. The same email found on two domains is saved once.",
+        "content": "## B2B emails from company websites to Google Sheets, email domain checked (MX)\n\n### How it works\nFor lead-generation teams and agencies that start from a list of company domains. This workflow reads domains from a Google Sheet, sends them in one batch to the Apify Actor **verifeed/verified-contact-extractor**, keeps only emails whose domain passes a live DNS/MX check, and saves them to a **Verified Leads** tab.\n\nThe Actor reads the homepage, contact, /impressum and legal pages plus linked PDFs, decodes Cloudflare-protected and ROT13/TYPO3-obfuscated emails, and records the source URL of every contact. MX checks are domain-level (MX/SPF/DMARC); no SMTP mailbox probing.\n\n**Cost:** $0.001 per domain that returns an email or phone, and $0 on dead, WAF/CAPTCHA-blocked, timed-out or social-only domains. Plus your Apify platform usage.\n\n### Setup\n1. Create a Google Sheet with a tab **Domains** (header `domain`) and a tab **Verified Leads** with the headers listed in the output note.\n2. In **Workflow Settings**, replace `YOUR_GOOGLE_SHEET_ID` and check the tab names.\n3. Connect your Google Sheets credential on both Google Sheets nodes.\n4. On **Run Verified Contact Extractor (Apify)**, create a **Bearer Auth** credential and paste your Apify API token (Apify Console > Settings > API & Integrations).\n5. Click **Execute workflow** and check the Verified Leads tab.\n\n### Customization\nChange domains in the **Domains** tab (a `website` or `url` column also works). Tune pages and PDFs per domain in **Workflow Settings**. See the filter note for personal-only emails.\n\n### Limitations\nApify's synchronous endpoint returns results within about 300 seconds, so keep one run to roughly 80 domains or fewer; split larger lists. The same email found on two domains is saved once.",
         "height": 1080,
         "width": 560,
         "color": 1
@@ -35,7 +35,7 @@
     },
     {
       "parameters": {
-        "content": "## 2. Extract and verify contacts\nCalls the Actor synchronously and returns one row per email or phone, with MX status and source URL.",
+        "content": "## 2. Extract contacts, email domain checked (MX)\nCalls the Actor synchronously and returns one row per email or phone, with MX status and source URL.",
         "height": 400,
         "width": 260,
         "color": 7
@@ -51,7 +51,7 @@
     },
     {
       "parameters": {
-        "content": "## 3. Keep verified emails and save them\nDrops phones and emails without MX. Saves each email once (matched on email), so re-running does not create duplicates.",
+        "content": "## 3. Keep emails with the email domain checked (MX) and save them\nDrops phones and emails without MX. Saves each email once (matched on email), so re-running does not create duplicates.",
         "height": 400,
         "width": 500,
         "color": 7
@@ -241,7 +241,7 @@
         "options": {}
       },
       "id": "a1b2c3d4-0005-4000-8000-000000000005",
-      "name": "Keep MX-Verified Emails",
+      "name": "Keep Emails, Domain Checked (MX)",
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.2,
       "position": [
@@ -455,14 +455,14 @@
       "main": [
         [
           {
-            "node": "Keep MX-Verified Emails",
+            "node": "Keep Emails, Domain Checked (MX)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Keep MX-Verified Emails": {
+    "Keep Emails, Domain Checked (MX)": {
       "main": [
         [
           {

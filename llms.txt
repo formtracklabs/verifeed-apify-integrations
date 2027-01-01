@@ -40,7 +40,7 @@ Limits:
 - Official MCP Registry ID: io.github.formtracklabs/verifeed-skillguard
 - Registry search: https://registry.modelcontextprotocol.io/v0/servers?search=verifeed
 - Remote Apify MCP endpoint: https://mcp.apify.com/?tools=verifeed/verified-contact-extractor,verifeed/claim-receipt,verifeed/skill-supply-chain-guard
-- Glama MCP Connector: https://glama.ai/mcp/connectors/com.apify.mcp/verifeed-skill-guard
+- Glama MCP Connector: https://glama.ai/mcp/connectors/io.github.formtracklabs/verifeed-skillguard
 
 ```json
 {
